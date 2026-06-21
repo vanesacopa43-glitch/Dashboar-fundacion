@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIFRANZ - Planificador de Contenidos Redes Sociales</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        unifranz: {
+                            blue: '#002F56',      /* Azul profundo del tríptico */
+                            blueLight: '#004B87', /* Azul institucional */
+                            orange: '#F25C05',    /* Naranja energético del tríptico */
+                            green: '#70B135',     /* Verde fresh de voluntariado */
+                            teal: '#00A29A',      /* Turquesa de proyectos */
+                            navy: '#05111D',      /* Fondo de pantalla ultra profundo */
+                            card: '#0B1E2D',      /* Color de tarjetas */
+                            input: '#0E2235'      /* Color de fondo de inputs */
+                        },
+                        tiktok: {
+                            cyan: '#00f2fe',
+                            pink: '#fe0979',
+                            dark: '#010101'
+                        },
+                        instagram: {
+                            purple: '#833AB4',
+                            red: '#F56040',
+                            yellow: '#FCAF45'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        hand: ['Caveat', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter para UI y Caveat para acentos manuscritos del tríptico -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2canvas para exportar a imagen de alta calidad -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030A12;
+            color: #f3f4f6;
+        }
+        /* Scrollbar Personalizado */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030A12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0B1E2D;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #143550;
+        }
+        /* Tarjetas estilo Glassmorphism del tríptico */
+        .glass-card {
+            background: rgba(11, 30, 45, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .active-nav-item {
+            background: linear-gradient(135deg, rgba(0, 47, 86, 0.8) 0%, rgba(112, 177, 53, 0.2) 100%);
+            border-left: 4px solid #F25C05;
+            color: #ffffff;
+        }
+        /* Estilos manuscritos decorativos */
+        .handwritten-label {
+            font-family: 'Caveat', cursive;
+            font-size: 1.45rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+    <!-- SIDEBAR LATERAL -->
+    <aside class="w-full md:w-80 shrink-0 glass-card flex flex-col justify-between border-r border-slate-800 z-30 transition-all duration-300">
+        <div>
+            <!-- Logo y Sede -->
+            <div class="p-6 border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <!-- Icono de Grulla Origami SVG -->
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-unifranz-orange via-unifranz-blueLight to-unifranz-green p-0.5 shadow-lg shadow-unifranz-blueLight/20 flex items-center justify-center">
+                        <div class="w-full h-full bg-unifranz-blue rounded-[10px] flex items-center justify-center">
+                            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 2-8-2 8-6zm0 0v18M4 9l8 6 8-6M4 9l8 12 8-12" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-extrabold text-lg tracking-wider text-white">UNIFRANZ</h1>
+                        </div>
+                        <p class="text-[10px] font-bold text-unifranz-green tracking-widest uppercase">FUNDACIÓN</p>
+                    </div>
+                </div>
+                <!-- Lema del tríptico -->
+                <div class="mt-4 px-3 py-2 rounded-xl bg-unifranz-blue/40 border border-unifranz-blueLight/20 text-center relative overflow-hidden group">
+                    <span class="text-xs font-medium text-slate-300 block">Acciones que transforman vidas</span>
+                    <span class="handwritten-label text-unifranz-orange block text-center -mt-1">Pequeñas acciones, grandes impactos</span>
+                </div>
+            </div>
+
+            <!-- Navegación -->
+            <nav class="p-4 space-y-1.5">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/40 transition duration-150 font-medium text-sm active-nav-item">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5 text-unifranz-orange"></i>
+                    <span>Dashboard General</span>
+                </button>
+                <button onclick="switchView('planner')" id="nav-planner" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/40 transition duration-150 font-medium text-sm">
+                    <i data-lucide="calendar-plus" class="w-5 h-5 text-unifranz-green"></i>
+                    <span>Planificar Contenido</span>
+                </button>
+                <button onclick="switchView('tracking')" id="nav-tracking" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/40 transition duration-150 font-medium text-sm">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-unifranz-teal"></i>
+                    <span>Seguimiento y Métricas</span>
+                </button>
+                <button onclick="switchView('audiences')" id="nav-audiences" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/40 transition duration-150 font-medium text-sm">
+                    <i data-lucide="users" class="w-5 h-5 text-yellow-500"></i>
+                    <span>Gestión de Audiencias</span>
+                </button>
+                <button onclick="switchView('history')" id="nav-history" class="w-full flex items-center gap-4 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/40 transition duration-150 font-medium text-sm">
+                    <i data-lucide="archive" class="w-5 h-5 text-indigo-400"></i>
+                    <span>Historial / Archivo</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Footer del Sidebar -->
+        <div class="p-6 border-t border-slate-800/80 bg-slate-950/40">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-unifranz-blue flex items-center justify-center text-unifranz-green font-bold text-xs border border-unifranz-blueLight/30">
+                    CB
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-white">Sede Cochabamba</p>
+                    <p class="text-[10px] text-slate-500">Planificador Creativo v2.0</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <main class="flex-1 min-w-0 flex flex-col min-h-screen pb-12">
+        
+        <!-- Header Superior -->
+        <header class="w-full h-16 glass-card border-b border-slate-800/80 px-6 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <span class="text-lg font-bold text-white tracking-tight" id="view-title">Dashboard General</span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="openNewPlanner()" class="flex items-center gap-2 bg-gradient-to-r from-unifranz-orange to-unifranz-green hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-bold transition duration-200 shadow-lg shadow-unifranz-orange/20">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Planificar Post
+                </button>
+                <div class="h-6 w-[1px] bg-slate-800 hidden sm:block"></div>
+                <div class="text-right hidden md:block">
+                    <p class="text-xs font-semibold text-slate-300">Fundación UNIFRANZ</p>
+                    <p class="text-[10px] text-unifranz-green font-bold">Cochabamba • Bolivia</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Toast de Notificaciones -->
+        <div id="toast-message" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-unifranz-card border border-unifranz-green/30 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 pointer-events-none">
+            <div class="w-8 h-8 rounded-full bg-unifranz-green/10 flex items-center justify-center text-unifranz-green">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold" id="toast-title">Éxito</p>
+                <p class="text-xs text-slate-400" id="toast-desc">Cambios guardados correctamente.</p>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DE VISTAS -->
+        <div class="p-6 flex-1 space-y-6">
+
+            <!-- ================= VIEW 1: DASHBOARD GENERAL ================= -->
+            <section id="view-section-dashboard" class="space-y-6">
+                <!-- Welcome Banner / Resumen Estético estilo Tríptico -->
+                <div class="relative overflow-hidden rounded-3xl p-6 md:p-8 bg-gradient-to-r from-unifranz-blue via-unifranz-navy to-slate-950 border border-unifranz-blueLight/30 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="space-y-2 z-10">
+                        <span class="px-3 py-1 rounded-full bg-unifranz-green/10 text-unifranz-green border border-unifranz-green/20 text-xs font-semibold">Consola Operativa 2026</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-white leading-tight">Visualizador de Impacto Social</h2>
+                        <p class="text-sm text-slate-300 max-w-xl">Métricas unificadas de las campañas de voluntariado, ecología y educación de la Fundación UNIFRANZ Cochabamba.</p>
+                        <p class="handwritten-label text-unifranz-orange text-lg">"Tu ayuda puede cambiar una historia"</p>
+                    </div>
+                    <!-- Acción Rápida de Exportación de Imagen -->
+                    <div class="shrink-0 z-10 flex flex-wrap gap-2">
+                        <button onclick="triggerImageExport()" class="flex items-center gap-2 bg-gradient-to-r from-unifranz-green to-unifranz-teal hover:opacity-90 text-white px-5 py-3 rounded-xl text-xs font-bold transition duration-200 shadow-lg shadow-unifranz-green/20">
+                            <i data-lucide="file-image" class="w-4 h-4"></i>
+                            Exportar Reporte Estético (Imagen)
+                        </button>
+                    </div>
+                    <!-- Decoración Origami en background -->
+                    <div class="absolute -right-8 -bottom-8 w-48 h-48 text-unifranz-blueLight/10 pointer-events-none transform rotate-12">
+                        <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <path d="M12 3l8 6-8 2-8-2 8-6zm0 0v18M4 9l8 6 8-6M4 9l8 12 8-12" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Tarjetas de Métricas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-unifranz-orange/5 rounded-full blur-xl"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Contenidos Totales</span>
+                            <div class="p-2 rounded-lg bg-unifranz-orange/10 text-unifranz-orange border border-unifranz-orange/20">
+                                <i data-lucide="folder-git" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-4" id="stat-total-posts">0</p>
+                        <p class="text-xs text-slate-500 mt-2">Planificados, activos y cerrados</p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-unifranz-green/5 rounded-full blur-xl"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Alcance Total (Vistas)</span>
+                            <div class="p-2 rounded-lg bg-unifranz-green/10 text-unifranz-green border border-unifranz-green/20">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-4" id="stat-total-reach">0</p>
+                        <p class="text-xs text-slate-500 mt-2">Impacto acumulado del mes</p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-unifranz-teal/5 rounded-full blur-xl"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Interacciones Totales</span>
+                            <div class="p-2 rounded-lg bg-unifranz-teal/10 text-unifranz-teal border border-unifranz-teal/20">
+                                <i data-lucide="heart" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-4" id="stat-total-interactions">0</p>
+                        <p class="text-xs text-unifranz-green mt-2 flex items-center gap-1">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                            <span id="stat-engagement-rate" class="font-bold">0%</span> Engagement Promedio
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl relative overflow-hidden group">
+                        <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-500/5 rounded-full blur-xl"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-slate-400 tracking-wider">Publicados con Éxito</span>
+                            <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl font-extrabold text-white mt-4" id="stat-published-count">0</p>
+                        <p class="text-xs text-slate-500 mt-2">Métricas e informes completados</p>
+                    </div>
+                </div>
+
+                <!-- Gráficos de Estadísticas -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="glass-card p-5 rounded-2xl lg:col-span-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-white text-base">Evolución de Alcance</h3>
+                                    <p class="text-xs text-slate-400">Alcance diario total (Vistas) en plataformas activas</p>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-semibold text-slate-300 rounded-lg bg-slate-800 border border-slate-700">Tiempo Real</span>
+                            </div>
+                            <div class="relative h-72 w-full">
+                                <canvas id="chartReachEvolution"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl lg:col-span-4 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-white text-base mb-1">Pilares Estratégicos</h3>
+                            <p class="text-xs text-slate-400 mb-4">Distribución de contenidos planificados</p>
+                            <div class="relative h-60 w-full flex items-center justify-center">
+                                <canvas id="chartPilarEstudio"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-800/60 text-center">
+                            <p class="text-xs text-slate-500">Informativo vs Emocional (Métrica de Campañas)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="glass-card p-5 rounded-2xl lg:col-span-7">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-white text-base">Instagram vs TikTok</h3>
+                                <p class="text-xs text-slate-400">Comparativa de visualizaciones e interacciones totales</p>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="chartComparisonPlatform"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl lg:col-span-5 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-white text-base mb-1">Rendimiento por Formatos</h3>
+                            <p class="text-xs text-slate-400 mb-4">Promedio de visualizaciones por formato de contenido</p>
+                            <div class="space-y-4.5" id="formats-ranking-container">
+                                <!-- Se renderiza dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 2: PLANIFICADOR DE CONTENIDO ================= -->
+            <section id="view-section-planner" class="hidden space-y-6">
+                <!-- IMAGEN NÚMERO UNO: BANNER DE LOGOS DE PROYECTOS DE LA SEDE (NUEVO ELEMENTO DE CABECERA) -->
+                <div class="glass-card rounded-2xl p-4 overflow-hidden border border-unifranz-blueLight/20 relative group">
+                    <div class="absolute inset-0 bg-gradient-to-r from-unifranz-blue/40 via-transparent to-unifranz-green/10 pointer-events-none"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="text-center md:text-left">
+                            <span class="text-[10px] font-black text-unifranz-green tracking-widest uppercase">Proyectos Oficiales Sede Cochabamba</span>
+                            <h4 class="text-sm font-bold text-white">Nuestras Líneas de Acción e Impacto Social</h4>
+                        </div>
+                        <div class="w-full md:w-auto overflow-hidden rounded-xl bg-sky-950/20 p-2 border border-slate-800/80">
+                            <!-- Visualización impecable de image_4ececd.png con fallbacks -->
+                            <img src="image_4ececd.png" alt="Proyectos Fundación Unifranz" class="h-10 md:h-12 w-auto mx-auto object-contain transition-transform duration-300 hover:scale-105" onerror="this.onerror=null; this.src='https://placehold.co/800x100/0b1424/ffffff?text=CAUSA+HAY+%E2%80%A2+ACCI%C3%93N+REC+%E2%80%A2+HAZLO+POR+ELLOS+%E2%80%A2+D%C3%93NAME+%E2%80%A2+TRIQUI+TRUEQUE';">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header del Planificador -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white" id="planner-form-title">Nueva Ficha de Planificación</h2>
+                        <p class="text-sm text-slate-400">Rellena el formulario estratégico de tu campaña alineado al propósito de la Fundación</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="resetPlannerForm()" class="flex items-center gap-1.5 px-4 py-2.5 text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 rounded-xl text-xs font-bold transition border border-slate-700">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Limpiar Formulario
+                        </button>
+                        <button type="button" onclick="savePlanning()" class="flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-unifranz-green to-unifranz-teal hover:opacity-90 text-white rounded-xl text-xs font-bold transition duration-200 shadow-lg shadow-unifranz-green/20">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar Ficha
+                        </button>
+                    </div>
+                </div>
+
+                <form id="planning-form" onsubmit="event.preventDefault();" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <input type="hidden" id="edit-post-id" value="">
+
+                    <!-- COLUMNA IZQUIERDA: FORMULARIO PRINCIPAL (lg:col-span-3) -->
+                    <div class="lg:col-span-3 space-y-6">
+
+                        <!-- 1. Información General -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-black text-unifranz-teal uppercase tracking-widest flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-unifranz-teal/15 flex items-center justify-center text-[10px] text-unifranz-teal border border-unifranz-teal/20">1</span>
+                                Información General
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Fecha de Planificación</label>
+                                    <input type="date" id="plan-date" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Responsable del Contenido</label>
+                                    <input type="text" id="plan-author" placeholder="Ej. Mariana Siles" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-unifranz-teal">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Mes de la Campaña</label>
+                                    <select id="plan-month" class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-teal">
+                                        <option value="Enero">Enero</option>
+                                        <option value="Febrero">Febrero</option>
+                                        <option value="Marzo">Marzo</option>
+                                        <option value="Abril">Abril</option>
+                                        <option value="Mayo">Mayo</option>
+                                        <option value="Junio" selected>Junio</option>
+                                        <option value="Julio">Julio</option>
+                                        <option value="Agosto">Agosto</option>
+                                        <option value="Septiembre">Septiembre</option>
+                                        <option value="Octubre">Octubre</option>
+                                        <option value="Noviembre">Noviembre</option>
+                                        <option value="Diciembre">Diciembre</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Campaña / Tema General</label>
+                                    <input type="text" id="plan-campaign" placeholder="Ej. ACCIÓN REC (Ecología)" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-teal">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Estrategia & Copywriting -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-black text-unifranz-orange uppercase tracking-widest flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-unifranz-orange/15 flex items-center justify-center text-[10px] text-unifranz-orange border border-unifranz-orange/20">2</span>
+                                Estrategia de Mensaje y Copys
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Objetivo Principal del Contenido</label>
+                                    <input type="text" id="plan-objective" placeholder="Ej. Captar voluntarios para Cochabamba" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Tema Principal / Idea Creativa</label>
+                                    <input type="text" id="plan-idea" placeholder="Ej. El río Rocha nos necesita: Reto ecológico" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Mensaje Clave (Gancho inicial)</label>
+                                    <textarea id="plan-keymessage" rows="3" placeholder="¿Cómo llamarás la atención en los primeros 3 segundos?" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Descripción del Post (Copywriting)</label>
+                                    <textarea id="plan-description" rows="3" placeholder="Escribe el cuerpo del copy que acompaña al video..." required class="w-full bg-unifranz-input border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Llamado a la Acción (CTA)</label>
+                                    <input type="text" id="plan-cta" placeholder="Ej. ¡Envíanos un DM con la palabra VOLUNTARIO!" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Recursos / Materiales de Producción</label>
+                                    <input type="text" id="plan-resources" placeholder="Ej. Micrófono lavalier, guantes, poleras de la Fundación" class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Etiquetas & Hashtags Sugeridos</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="hashtag-input" placeholder="Agregar tag sin #" class="flex-1 bg-unifranz-input border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-orange">
+                                    <button type="button" onclick="addHashtag()" class="bg-slate-800 hover:bg-slate-700 text-white px-5 py-2 rounded-xl text-xs font-bold transition">
+                                        Agregar
+                                    </button>
+                                </div>
+                                <div id="hashtags-list" class="flex flex-wrap gap-1.5 mt-2.5">
+                                    <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer animate-fade-in" onclick="removeHashtag(this)">#FundacionUnifranz <i data-lucide="x" class="w-3 h-3"></i></span>
+                                    <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer" onclick="removeHashtag(this)">#UnifranzCochabamba <i data-lucide="x" class="w-3 h-3"></i></span>
+                                    <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer" onclick="removeHashtag(this)">#AccionesQueTransformanVidas <i data-lucide="x" class="w-3 h-3"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Fase de Evaluación (Habilitada solo si el estado es Publicado) -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4 opacity-45 transition-opacity duration-300" id="evaluation-container">
+                            <h3 class="text-xs font-black text-unifranz-green uppercase tracking-widest flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-unifranz-green/15 flex items-center justify-center text-[10px] text-unifranz-green border border-unifranz-green/20">3</span>
+                                Fase de Evaluación (Solo Publicados)
+                            </h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Alcance (Vistas)</label>
+                                    <input type="number" id="eval-reach" value="0" disabled class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Me Gusta</label>
+                                    <input type="number" id="eval-likes" value="0" disabled class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Comentarios</label>
+                                    <input type="number" id="eval-comments" value="0" disabled class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Compartidos</label>
+                                    <input type="number" id="eval-shares" value="0" disabled class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Guardados</label>
+                                    <input type="number" id="eval-saves" value="0" disabled class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Observaciones / Aprendizaje Clave</label>
+                                <textarea id="eval-notes" rows="2" disabled placeholder="¿Qué se aprendió de esta publicación? ¿Cómo reaccionó la comunidad?" class="eval-input w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- IMAGEN NÚMERO DOS: CORRECCIÓN Y MEJORA ESTÉTICA DE LA PARTE INFERIOR DEL FORMULARIO -->
+                        <!-- Tarjeta de Inspiración / Banner de Reporte Estilo Origami (image_raw de image_4ececd.png) -->
+                        <div class="glass-card rounded-2xl overflow-hidden relative h-56 flex items-center p-6 border border-unifranz-orange/20 shadow-2xl">
+                            <!-- Background Image de las Grullas con transición -->
+                            <div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity hover:opacity-60 transition-opacity duration-500" style="background-image: url('image_4f225e.jpg');"></div>
+                            <!-- Degradado estilizado que emula el tríptico para legibilidad -->
+                            <div class="absolute inset-0 bg-gradient-to-r from-unifranz-navy via-unifranz-blue/90 to-transparent pointer-events-none"></div>
+                            
+                            <!-- Contenido del Mensaje -->
+                            <div class="relative z-10 max-w-md space-y-2">
+                                <span class="text-[9px] font-bold text-unifranz-orange uppercase tracking-widest bg-unifranz-orange/15 px-2.5 py-1 rounded-md border border-unifranz-orange/20 inline-block">Mística de la Fundación</span>
+                                <p class="text-white text-base font-extrabold leading-snug">"Pequeñas acciones, grandes impactos. El voluntariado de la Fundación te permite liderar el cambio en tu comunidad."</p>
+                                <p class="handwritten-label text-unifranz-orange text-xl mt-1">Tu ayuda puede cambiar una historia 🧡</p>
+                            </div>
+                            <!-- Pequeño icono de Origami flotante en la esquina -->
+                            <div class="absolute right-6 bottom-4 text-unifranz-green/20 w-16 h-16 pointer-events-none">
+                                <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                                    <path d="M12 3l8 6-8 2-8-2 8-6zm0 0v18M4 9l8 6 8-6M4 9l8 12 8-12" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA DERECHA: CONFIGURACIÓN Y ESTADO (lg:col-span-1) -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <!-- Fecha de Publicación -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-unifranz-green uppercase tracking-wide">Programación</h3>
+                            <div>
+                                <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Fecha de Publicación</label>
+                                <input type="date" id="plan-publish-date" required class="w-full bg-unifranz-input border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                            </div>
+                        </div>
+
+                        <!-- Plataforma -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-unifranz-orange uppercase tracking-wide">Red Social</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-orange transition">
+                                    <input type="radio" name="plan-platform" value="Instagram" checked class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-orange text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                                        <span>Instagram</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-teal transition">
+                                    <input type="radio" name="plan-platform" value="TikTok" class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-teal text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="play" class="w-4 h-4"></i>
+                                        <span>TikTok</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-green transition">
+                                    <input type="radio" name="plan-platform" value="Ambas" class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-green text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <div class="flex gap-0.5">
+                                            <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                                            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <span>Ambas Redes</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Pilar Estratégico -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-unifranz-teal uppercase tracking-wide">Pilar Estratégico</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-green transition">
+                                    <input type="radio" name="plan-pilar" value="Informativo" checked class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-green text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="info" class="w-4 h-4"></i>
+                                        <span>Informativo</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-orange transition">
+                                    <input type="radio" name="plan-pilar" value="Emocional" class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-orange text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="heart" class="w-4 h-4"></i>
+                                        <span>Emocional</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Formato de Contenido -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wide">Formato de Contenido</h3>
+                            <select id="plan-format" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:ring-1 focus:ring-unifranz-teal">
+                                <option value="Reel / Video Corto">Reel / Video Corto</option>
+                                <option value="Carrusel Educativo">Carrusel Educativo</option>
+                                <option value="Infografía">Infografía</option>
+                                <option value="Historia Interactiva">Historia Interactiva</option>
+                                <option value="Testimonio Estudiantil">Testimonio Estudiantil</option>
+                                <option value="Entrevista de la Sede">Entrevista de la Sede</option>
+                            </select>
+                        </div>
+
+                        <!-- Público Objetivo -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-yellow-500 uppercase tracking-wide">Público Objetivo</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-orange transition">
+                                    <input type="checkbox" id="audience-mateo" checked class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-orange text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <span>👦 Mateo (17-19 años)</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-green transition">
+                                    <input type="checkbox" id="audience-valeria" class="sr-only peer">
+                                    <div class="peer-checked:text-unifranz-green text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <span>👧 Valeria (20-24 años)</span>
+                                    </div>
+                                </label>
+                                <button type="button" onclick="toggleAudienceBoth()" class="w-full py-2 bg-slate-800/80 hover:bg-slate-800 rounded-xl text-center text-[10px] font-bold text-slate-300 border border-slate-700 transition">
+                                    👥 Seleccionar Ambos
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estado de Ciclo de Vida -->
+                        <div class="glass-card p-5 rounded-2xl space-y-4">
+                            <h3 class="text-xs font-bold text-yellow-500 uppercase tracking-wide">Estado de Publicación</h3>
+                            <div class="grid grid-cols-1 gap-2">
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                                    <input type="radio" name="plan-status" value="Planificado" checked class="sr-only peer" onchange="toggleEvaluationFields()">
+                                    <div class="peer-checked:text-indigo-400 text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                                        <span>Planificado</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                                    <input type="radio" name="plan-status" value="En Producción" class="sr-only peer" onchange="toggleEvaluationFields()">
+                                    <div class="peer-checked:text-unifranz-orange text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="video" class="w-4 h-4"></i>
+                                        <span>En Producción</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+                                    <input type="radio" name="plan-status" value="Programado" class="sr-only peer" onchange="toggleEvaluationFields()">
+                                    <div class="peer-checked:text-unifranz-teal text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="clock" class="w-4 h-4"></i>
+                                        <span>Programado</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-unifranz-green transition">
+                                    <input type="radio" name="plan-status" value="Publicado" class="sr-only peer" onchange="toggleEvaluationFields()">
+                                    <div class="peer-checked:text-unifranz-green text-slate-400 font-bold text-xs flex items-center gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                        <span>Publicado</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+
+            <!-- ================= VIEW 3: SEGUIMIENTO Y EVALUACIÓN ================= -->
+            <section id="view-section-tracking" class="hidden space-y-6">
+                <!-- Tabla de Contenidos -->
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-slate-800/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">Consola de Seguimiento y Métricas</h2>
+                            <p class="text-xs text-slate-400 font-medium">Revisa el estado, alcance y carga los números finales de cada campaña publicada</p>
+                        </div>
+                        <div>
+                            <select id="filter-tracking-platform" onchange="renderTrackingTable()" class="bg-slate-900 border border-slate-800 text-xs text-white rounded-xl px-4 py-2.5 focus:outline-none focus:ring-1 focus:ring-unifranz-green">
+                                <option value="Todos">Todas las Redes</option>
+                                <option value="Instagram">Instagram</option>
+                                <option value="TikTok">TikTok</option>
+                                <option value="Ambas">Ambas Redes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-[10px] uppercase tracking-wider text-slate-400 font-bold bg-slate-900/40">
+                                    <th class="py-4 px-6">Contenido Planificado</th>
+                                    <th class="py-4 px-4">Plataforma</th>
+                                    <th class="py-4 px-4">Estado</th>
+                                    <th class="py-4 px-4 text-center">Alcance (Vistas)</th>
+                                    <th class="py-4 px-4 text-center">Interacciones</th>
+                                    <th class="py-4 px-4 text-center">Engagement</th>
+                                    <th class="py-4 px-6 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tracking-table-body" class="divide-y divide-slate-800/60 text-sm">
+                                <!-- Se renderiza dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 4: GESTIÓN DE AUDIENCIAS ================= -->
+            <section id="view-section-audiences" class="hidden space-y-6">
+                <div class="text-center max-w-xl mx-auto space-y-2">
+                    <h2 class="text-2xl font-black text-white">Nuestras Audiencias (Buyer Personas)</h2>
+                    <p class="text-xs text-slate-400">Comprender los anhelos, necesidades y canales preferidos de los jóvenes cochabambinos para diseñar copys con mayor empatía.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+                    <!-- Ficha Mateo -->
+                    <div class="glass-card rounded-3xl overflow-hidden border border-unifranz-orange/10 relative">
+                        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 -rotate-2 bg-unifranz-orange/25 border border-unifranz-orange/40 text-unifranz-orange px-8 py-0.5 font-bold text-[10px] tracking-widest rounded shadow-sm">
+                            SEGMENTO PRE-GRADO
+                        </div>
+
+                        <div class="h-40 bg-gradient-to-r from-unifranz-orange/20 to-unifranz-blue/20 flex items-end p-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-slate-950 border-2 border-unifranz-orange flex items-center justify-center text-4xl shadow-xl">
+                                    👦
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-extrabold text-white leading-none">Mateo Flores</h3>
+                                    <span class="text-xs font-bold text-unifranz-orange block mt-1">17 - 19 años • Cochabamba</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-5">
+                            <div class="grid grid-cols-2 gap-4 text-xs border-b border-slate-800 pb-4">
+                                <div>
+                                    <span class="text-slate-500 font-bold block uppercase tracking-wide">Plataforma Favorita</span>
+                                    <p class="text-unifranz-teal font-extrabold">TikTok (Contenido rápido y dinámico)</p>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 font-bold block uppercase tracking-wide">Propósito UNIFRANZ</span>
+                                    <p class="text-unifranz-green font-extrabold">Voluntariado / Labor comunitaria</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h4 class="text-xs font-bold text-unifranz-orange uppercase tracking-wider flex items-center gap-1">
+                                    <i data-lucide="compass" class="w-4 h-4"></i> Intereses y Dolores
+                                </h4>
+                                <ul class="list-disc pl-5 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                                    <li>Terminando el colegio o en su primer año de Universidad.</li>
+                                    <li>Busca validación social y pertenecer a una comunidad activa.</li>
+                                    <li>Preocupado por el medio ambiente y los animales de Cochabamba (Campaña Acción Rec).</li>
+                                    <li>No tiene paciencia para textos largos, prefiere videos dinámicos y humor estudiantil.</li>
+                                </ul>
+                            </div>
+
+                            <div class="space-y-2 pt-2">
+                                <h4 class="text-xs font-bold text-unifranz-green uppercase tracking-wider">Estrategia recomendada</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-3 rounded-xl border border-slate-800/80">
+                                    Genera ganchos en los primeros 2 segundos de video. Usa humor sano, retos ecológicos o clips que demuestren las actividades de la Fundación en Sede Cochabamba con canciones en tendencia.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ficha Valeria -->
+                    <div class="glass-card rounded-3xl overflow-hidden border border-unifranz-green/10 relative">
+                        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 rotate-1 bg-unifranz-green/25 border border-unifranz-green/40 text-unifranz-green px-8 py-0.5 font-bold text-[10px] tracking-widest rounded shadow-sm">
+                            SEGMENTO TRASPASO/SUPERIOR
+                        </div>
+
+                        <div class="h-40 bg-gradient-to-r from-unifranz-green/20 to-unifranz-blue/20 flex items-end p-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-slate-950 border-2 border-unifranz-green flex items-center justify-center text-4xl shadow-xl">
+                                    👧
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-extrabold text-white leading-none">Valeria Ramos</h3>
+                                    <span class="text-xs font-bold text-unifranz-green block mt-1">20 - 24 años • Cochabamba</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-5">
+                            <div class="grid grid-cols-2 gap-4 text-xs border-b border-slate-800 pb-4">
+                                <div>
+                                    <span class="text-slate-500 font-bold block uppercase tracking-wide">Plataforma Favorita</span>
+                                    <p class="text-unifranz-orange font-extrabold">Instagram (Historias, Carruseles informativos)</p>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 font-bold block uppercase tracking-wide">Propósito UNIFRANZ</span>
+                                    <p class="text-unifranz-teal font-extrabold">Convenios internacionales e Innovación</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h4 class="text-xs font-bold text-unifranz-green uppercase tracking-wider flex items-center gap-1">
+                                    <i data-lucide="compass" class="w-4 h-4"></i> Intereses y Dolores
+                                </h4>
+                                <ul class="list-disc pl-5 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+                                    <li>Estudiante de semestres avanzados, interesada en desarrollo profesional y liderazgo.</li>
+                                    <li>Valora los proyectos reales, pasantías y el impacto social serio de la Fundación.</li>
+                                    <li>Prefiere información bien estructurada, testimonios reales y datos de valor.</li>
+                                    <li>Sensible a temas de sostenibilidad de Cochabamba y proyectos solidarios.</li>
+                                </ul>
+                            </div>
+
+                            <div class="space-y-2 pt-2">
+                                <h4 class="text-xs font-bold text-unifranz-orange uppercase tracking-wider">Estrategia recomendada</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-3 rounded-xl border border-slate-800/80">
+                                    Produce carruseles educativos explicativos sobre los programas de voluntariado de la Fundación (Acción Rec, Triqui Trueque). Resalta testimonios reales y utiliza llamados a la acción claros y profesionales.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= VIEW 5: HISTORIAL / ARCHIVO ================= -->
+            <section id="view-section-history" class="hidden space-y-6">
+                <!-- Filtros y Exportaciones -->
+                <div class="glass-card p-5 rounded-2xl flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                        <select id="archive-filter-month" onchange="renderHistory()" class="bg-slate-900 border border-slate-800 text-xs text-white rounded-xl px-4 py-2.5 focus:outline-none :ring-1 focus:ring-unifranz-green">
+                            <option value="Todos">Todos los Meses</option>
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+
+                        <select id="archive-filter-status" onchange="renderHistory()" class="bg-slate-900 border border-slate-800 text-xs text-white rounded-xl px-4 py-2.5 focus:outline-none :ring-1 focus:ring-unifranz-green">
+                            <option value="Todos">Todos los Estados</option>
+                            <option value="Planificado">Planificado</option>
+                            <option value="En Producción">En Producción</option>
+                            <option value="Programado">Programado</option>
+                            <option value="Publicado">Publicado</option>
+                        </select>
+                    </div>
+
+                    <button onclick="exportMonthlyReport()" class="w-full md:w-auto flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-5 py-2.5 rounded-xl text-xs font-bold transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Descargar Tabla (CSV)
+                    </button>
+                </div>
+
+                <!-- Rejilla de Publicaciones -->
+                <div id="history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Dinámico -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL CARGA METRICAS -->
+    <div id="evaluation-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl p-6 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="line-chart" class="text-unifranz-green w-5 h-5"></i> Registrar Rendimiento de Publicación
+                </h3>
+                <button onclick="closeEvaluationModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <input type="hidden" id="modal-post-id" value="">
+
+            <div class="space-y-4">
+                <p id="modal-post-title" class="text-sm font-semibold text-slate-300"></p>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Alcance (Vistas)</label>
+                        <input type="number" id="modal-reach" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none :ring-1 focus:ring-unifranz-green">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Likes</label>
+                        <input type="number" id="modal-likes" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none :ring-1 focus:ring-unifranz-green">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Comentarios</label>
+                        <input type="number" id="modal-comments" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Compartidos</label>
+                        <input type="number" id="modal-shares" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Guardados</label>
+                        <input type="number" id="modal-saves" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2">Observaciones & Aprendizaje Clave</label>
+                    <textarea id="modal-notes" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none" placeholder="¿Qué funcionó bien y qué podemos mejorar?"></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-slate-800 pt-4">
+                <button onclick="closeEvaluationModal()" class="px-4 py-2 text-slate-400 hover:text-white text-xs font-semibold">Cancelar</button>
+                <button onclick="submitEvaluationModal()" class="px-5 py-2 bg-gradient-to-r from-unifranz-green to-unifranz-teal text-white rounded-xl text-xs font-bold">Cargar Métricas</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PLANTILLA DE REPORTE MENSUAL PARA EXPORTACIÓN COMO IMAGEN (ESTÉTICA PAPEL TRÍPTICO) ================= -->
+    <div class="fixed left-[-9999px] top-[-9999px]">
+        <div id="report-infographic-template" class="w-[850px] bg-[#fcfdfa] p-10 text-slate-900 space-y-8 relative font-sans border-t-[12px] border-[#002F56]">
+            
+            <!-- Encabezado del Reporte -->
+            <div class="flex justify-between items-start border-b-2 border-slate-200 pb-6">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold text-[#70B135] tracking-widest block uppercase">FUNDACIÓN UNIFRANZ</span>
+                        <span class="h-4 w-[1.5px] bg-slate-300"></span>
+                        <span class="text-xs font-bold text-[#F25C05] uppercase tracking-widest">Sede Cochabamba</span>
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-[#002F56]">Reporte de Rendimiento Digital</h1>
+                    <p class="text-xs text-slate-500 font-medium">Análisis y Estadísticas Mensuales de Campañas Sociales • Cochabamba, Bolivia</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-3xl font-black text-[#70B135]" id="report-month-tag">JUNIO</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Periodo Planificado 2026</div>
+                </div>
+            </div>
+
+            <!-- Resumen y Misión de la Fundación -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-[#002f56]/5 p-5 rounded-2xl border border-[#002f56]/10">
+                <div class="md:col-span-2 space-y-1.5">
+                    <h3 class="text-xs font-extrabold text-[#002F56] uppercase tracking-wide">Nuestro Propósito</h3>
+                    <p class="text-xs text-slate-700 leading-relaxed italic">"Promover el desarrollo integral de las personas y comunidades en Bolivia, a través de proyectos sostenibles, inclusivos y solidarios."</p>
+                </div>
+                <div class="text-center md:text-right border-l border-slate-200 pl-4 space-y-1">
+                    <span class="text-[10px] font-extrabold text-slate-500 uppercase block tracking-wider">TASA DE ENGAGEMENT</span>
+                    <p class="text-3xl font-black text-[#F25C05]" id="report-engagement-rate">0%</p>
+                    <span class="text-[9px] font-bold text-[#70B135] uppercase">Fórmula de Impacto</span>
+                </div>
+            </div>
+
+            <!-- Bloque de Métricas Principales -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="bg-[#f0f6ea] p-4 rounded-xl border border-[#70B135]/20 text-center">
+                    <span class="text-[9px] font-black text-[#70B135] uppercase tracking-wider block">Impacto de Visualizaciones</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1" id="report-total-views">0</p>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">Alcance Total</span>
+                </div>
+                <div class="bg-[#fdf4ee] p-4 rounded-xl border border-[#F25C05]/20 text-center">
+                    <span class="text-[9px] font-black text-[#F25C05] uppercase tracking-wider block">Compromiso Comunitario</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1" id="report-total-interactions">0</p>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">Interacciones Totales</span>
+                </div>
+                <div class="bg-[#eef8f7] p-4 rounded-xl border border-[#00A29A]/20 text-center">
+                    <span class="text-[9px] font-black text-[#00A29A] uppercase tracking-wider block">Fichas de Campaña</span>
+                    <p class="text-2xl font-black text-slate-900 mt-1" id="report-total-posts">0</p>
+                    <span class="text-[10px] text-slate-500 block mt-0.5">Planificadas & Publicadas</span>
+                </div>
+            </div>
+
+            <!-- Gráficos de barras hechos en CSS puro para html2canvas perfecto -->
+            <div class="grid grid-cols-2 gap-6 pt-2">
+                <div class="space-y-3">
+                    <h3 class="text-xs font-black text-[#002F56] uppercase tracking-wider border-b border-slate-200 pb-1.5">Distribución de Formatos del Mes</h3>
+                    <div class="space-y-2" id="report-formats-list">
+                        <!-- Generado Dinámicamente con barras limpias -->
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <h3 class="text-xs font-black text-[#002F56] uppercase tracking-wider border-b border-slate-200 pb-1.5">Estrategia de Pilares</h3>
+                    <div class="flex gap-4 items-center justify-around h-24 bg-[#002f56]/5 rounded-xl px-4">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-[#002F56] block">Informativo</span>
+                            <p class="text-2xl font-black text-slate-800" id="report-pilar-info">0</p>
+                        </div>
+                        <div class="h-10 w-[1px] bg-slate-300"></div>
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-[#F25C05] block">Emocional</span>
+                            <p class="text-2xl font-black text-slate-800" id="report-pilar-emo">0</p>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 text-center italic">"Acciones que transforman vidas • Pequeñas acciones, grandes impactos"</p>
+                </div>
+            </div>
+
+            <!-- Tabla de Publicaciones Relevantes del Periodo -->
+            <div class="space-y-2">
+                <h3 class="text-xs font-black text-[#002F56] uppercase tracking-wider border-b border-slate-200 pb-1.5">Historial Detallado de Publicaciones del Mes</h3>
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 font-bold text-slate-500 bg-slate-50">
+                            <th class="py-2 px-3">Campaña / Idea</th>
+                            <th class="py-2 px-3">Formato</th>
+                            <th class="py-2 px-3">Red Social</th>
+                            <th class="py-2 px-3 text-right">Alcance</th>
+                            <th class="py-2 px-3 text-right">Interacciones</th>
+                            <th class="py-2 px-3 text-right">Eng. Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-table-body" class="divide-y divide-slate-100">
+                        <!-- Dinámico -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Corporativo del Reporte -->
+            <div class="border-t border-slate-200 pt-6 flex justify-between items-center text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                <span>Fundación Unifranz Cochabamba</span>
+                <span>Generado Automáticamente en 2026</span>
+                <div class="flex items-center gap-1 text-[#70B135]">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 2-8-2 8-6zm0 0v18M4 9l8 6 8-6M4 9l8 12 8-12" />
+                    </svg>
+                    <span>Cochabamba Sede Central</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LOGICA DE LA APLICACIÓN -->
+    <script>
+        // --- BASE DE DATOS LOCAL O EN MEMORIA ---
+        let posts = [];
+
+        // Datos iniciales de demostración inspirados en el tríptico y campañas reales de Unifranz
+        const defaultData = [
+            {
+                id: "1",
+                planDate: "2026-06-01",
+                author: "Mariana Siles",
+                month: "Junio",
+                campaign: "ACCIÓN REC (Ecología)",
+                publishDate: "2026-06-04",
+                platform: "Instagram",
+                pilar: "Informativo",
+                audiences: { mateo: true, valeria: true },
+                format: "Carrusel Educativo",
+                objective: "Concienciar sobre el reciclaje del plástico en el campus de Cochabamba",
+                idea: "Puntos de reciclaje: Triqui Trueque en la U",
+                keyMessage: "Cambia tus botellas por plantas nativas de la Sede",
+                description: "Hoy te enseñamos cómo funciona el Triqui Trueque en nuestra Sede Cochabamba. Trae 20 botellas plásticas y llévate una hermosa plantita.",
+                cta: "Comenta RECICLAR para sumarte al voluntariado",
+                resources: "Cámara Pro, permiso en el patio central, 2 poleras de voluntario",
+                hashtags: ["FundacionUnifranz", "UnifranzCochabamba", "TriquiTrueque", "AccionRec"],
+                status: "Publicado",
+                evaluation: {
+                    reach: 14800,
+                    likes: 1250,
+                    comments: 84,
+                    shares: 190,
+                    saves: 320,
+                    notes: "Excelente rendimiento. Los carruseles informativos con valor ecológico real interesan mucho a Valeria."
+                }
+            },
+            {
+                id: "2",
+                planDate: "2026-06-08",
+                author: "Carlos Rojas",
+                month: "Junio",
+                campaign: "DÓNAME (Campaña Solidaria)",
+                publishDate: "2026-06-11",
+                platform: "TikTok",
+                pilar: "Emocional",
+                audiences: { mateo: true, valeria: false },
+                format: "Reel / Video Corto",
+                objective: "Recaudar ropa de invierno para centros de acogida infantil de Cochabamba",
+                idea: "POV: La ropa en tu ropero esperando que la lleves a la campaña",
+                keyMessage: "Tu ayuda puede cambiar una historia este invierno",
+                description: "Únete a la campaña Dóname de la Fundación Unifranz Cochabamba. Abriguemos los corazones de quienes más lo necesitan ❄️🧣",
+                cta: "Punto de acopio: Ingreso principal del Campus",
+                resources: "Celular, cajas de donaciones decoradas, guión de 20 segundos",
+                hashtags: ["FundacionUnifranz", "Doname", "CochabambaSolidaria"],
+                status: "Publicado",
+                evaluation: {
+                    reach: 32400,
+                    likes: 4200,
+                    comments: 290,
+                    shares: 980,
+                    saves: 430,
+                    notes: "Viral en TikTok Cochabamba. El formato divertido y humano llamó la atención inmediata de Mateo."
+                }
+            },
+            {
+                id: "3",
+                planDate: "2026-06-14",
+                author: "Mariana Siles",
+                month: "Junio",
+                campaign: "HAZLO POR ELLOS (Salud)",
+                publishDate: "2026-06-19",
+                platform: "Ambas",
+                pilar: "Informativo",
+                audiences: { mateo: false, valeria: true },
+                format: "Infografía",
+                objective: "Presentar el proyecto de apoyo a la desnutrición infantil",
+                idea: "Nuestros estudiantes de medicina apoyando en centros de salud",
+                keyMessage: "Pequeñas acciones que transforman vidas",
+                description: "Conoce el impacto del proyecto 'Hazlo por Ellos' en Cochabamba. Así es como la Fundación Unifranz combate la desnutrición.",
+                cta: "Desliza para ver cómo ser voluntario",
+                resources: "Diseño gráfico oficial, estadísticas del proyecto de salud",
+                hashtags: ["FundacionUnifranz", "HazloPorEllos", "SaludComunitaria"],
+                status: "Planificado",
+                evaluation: { reach: 0, likes: 0, comments: 0, shares: 0, saves: 0, notes: "" }
+            }
+        ];
+
+        // --- INSTANCIAS DE GRÁFICOS (CHART.JS) ---
+        let chartReach = null;
+        let chartPilar = null;
+        let chartPlatform = null;
+
+        window.onload = function() {
+            // Inicializar Lucide Icons
+            lucide.createIcons();
+
+            // Cargar datos del LocalStorage
+            const stored = localStorage.getItem('unifranz_contents');
+            if (stored) {
+                posts = JSON.parse(stored);
+            } else {
+                posts = defaultData;
+                localStorage.setItem('unifranz_contents', JSON.stringify(posts));
+            }
+
+            // Fijar fechas de formularios por defecto a la fecha actual de Cochabamba (2026)
+            const today = "2026-06-20";
+            document.getElementById('plan-date').value = today;
+            document.getElementById('plan-publish-date').value = today;
+
+            // Inicializar las vistas
+            switchView('dashboard');
+            
+            // Refrescar métricas y gráficos
+            recalculateDashboard();
+        }
+
+        // --- SISTEMA DE NAVEGACIÓN ---
+        function switchView(viewId) {
+            // Ocultar todas las secciones
+            document.getElementById('view-section-dashboard').classList.add('hidden');
+            document.getElementById('view-section-planner').classList.add('hidden');
+            document.getElementById('view-section-tracking').classList.add('hidden');
+            document.getElementById('view-section-audiences').classList.add('hidden');
+            document.getElementById('view-section-history').classList.add('hidden');
+
+            // Quitar clase activa a la navegación
+            document.getElementById('nav-dashboard').classList.remove('active-nav-item');
+            document.getElementById('nav-planner').classList.remove('active-nav-item');
+            document.getElementById('nav-tracking').classList.remove('active-nav-item');
+            document.getElementById('nav-audiences').classList.remove('active-nav-item');
+            document.getElementById('nav-history').classList.remove('active-nav-item');
+
+            // Mostrar sección activa y botón activo
+            document.getElementById(`view-section-${viewId}`).classList.remove('hidden');
+            document.getElementById(`nav-${viewId}`).classList.add('active-nav-item');
+
+            // Actualizar título del Header
+            const titleMap = {
+                'dashboard': 'Dashboard General de Redes',
+                'planner': 'Planificador de Contenido Estratégico',
+                'tracking': 'Seguimiento de Métricas y Evaluaciones',
+                'audiences': 'Perfiles de Audiencia (Buyer Personas)',
+                'history': 'Historial de Campañas y Archivo'
+            };
+            document.getElementById('view-title').innerText = titleMap[viewId];
+
+            // Acciones específicas al cargar vista
+            if (viewId === 'dashboard') {
+                recalculateDashboard();
+            } else if (viewId === 'tracking') {
+                renderTrackingTable();
+            } else if (viewId === 'history') {
+                renderHistory();
+            }
+        }
+
+        function openNewPlanner() {
+            resetPlannerForm();
+            switchView('planner');
+        }
+
+        function toggleAudienceBoth() {
+            document.getElementById('audience-mateo').checked = true;
+            document.getElementById('audience-valeria').checked = true;
+        }
+
+        // Habilitar o deshabilitar campos de evaluación según estado
+        function toggleEvaluationFields() {
+            const isPublished = document.querySelector('input[name="plan-status"]:checked').value === "Publicado";
+            const container = document.getElementById('evaluation-container');
+            const inputs = document.querySelectorAll('.eval-input');
+
+            if (isPublished) {
+                container.classList.remove('opacity-45');
+                inputs.forEach(input => input.removeAttribute('disabled'));
+            } else {
+                container.classList.add('opacity-45');
+                inputs.forEach(input => {
+                    input.setAttribute('disabled', 'true');
+                    if (input.type === "number") input.value = 0;
+                    else input.value = "";
+                });
+            }
+        }
+
+        // --- GESTIÓN DE HASHTAGS ---
+        function addHashtag() {
+            const input = document.getElementById('hashtag-input');
+            const tagText = input.value.trim().replace(/#/g, '');
+            if (tagText) {
+                const list = document.getElementById('hashtags-list');
+                const span = document.createElement('span');
+                span.className = "inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer";
+                span.setAttribute('onclick', 'removeHashtag(this)');
+                span.innerHTML = `#${tagText} <i data-lucide="x" class="w-3 h-3"></i>`;
+                list.appendChild(span);
+                input.value = '';
+                lucide.createIcons();
+            }
+        }
+
+        function removeHashtag(element) {
+            element.remove();
+        }
+
+        // --- GUARDADO DE LA PLANIFICACIÓN ---
+        function savePlanning() {
+            const planDate = document.getElementById('plan-date').value;
+            const author = document.getElementById('plan-author').value;
+            const month = document.getElementById('plan-month').value;
+            const campaign = document.getElementById('plan-campaign').value;
+            const publishDate = document.getElementById('plan-publish-date').value;
+            const platform = document.querySelector('input[name="plan-platform"]:checked').value;
+            const pilar = document.querySelector('input[name="plan-pilar"]:checked').value;
+            
+            const mateo = document.getElementById('audience-mateo').checked;
+            const valeria = document.getElementById('audience-valeria').checked;
+            
+            const format = document.getElementById('plan-format').value;
+            const objective = document.getElementById('plan-objective').value;
+            const idea = document.getElementById('plan-idea').value;
+            const keyMessage = document.getElementById('plan-keymessage').value;
+            const description = document.getElementById('plan-description').value;
+            const cta = document.getElementById('plan-cta').value;
+            const resources = document.getElementById('plan-resources').value;
+            const status = document.querySelector('input[name="plan-status"]:checked').value;
+
+            const hashtagsSpans = document.querySelectorAll('#hashtags-list span');
+            const hashtags = Array.from(hashtagsSpans).map(span => span.textContent.trim().replace('#', ''));
+
+            if (!author || !campaign || !objective || !idea || !keyMessage || !description || !cta) {
+                showToast("Error de validación", "Por favor completa todos los campos requeridos.", "border-red-500/30", "text-red-400");
+                return;
+            }
+
+            if (!mateo && !valeria) {
+                showToast("Falta Audiencia", "Debes seleccionar al menos una audiencia (Mateo o Valeria).", "border-unifranz-orange/30", "text-unifranz-orange");
+                return;
+            }
+
+            const reach = parseInt(document.getElementById('eval-reach').value) || 0;
+            const likes = parseInt(document.getElementById('eval-likes').value) || 0;
+            const comments = parseInt(document.getElementById('eval-comments').value) || 0;
+            const shares = parseInt(document.getElementById('eval-shares').value) || 0;
+            const saves = parseInt(document.getElementById('eval-saves').value) || 0;
+            const notes = document.getElementById('eval-notes').value || "";
+
+            const editId = document.getElementById('edit-post-id').value;
+
+            if (editId) {
+                const index = posts.findIndex(p => p.id === editId);
+                if (index !== -1) {
+                    posts[index] = {
+                        id: editId,
+                        planDate, author, month, campaign, publishDate, platform, pilar,
+                        audiences: { mateo, valeria },
+                        format, objective, idea, keyMessage, description, cta, resources, hashtags, status,
+                        evaluation: { reach, likes, comments, shares, saves, notes }
+                    };
+                    showToast("Publicación Actualizada", "Los cambios han sido guardados en el historial.", "border-unifranz-green/30", "text-unifranz-green");
+                }
+            } else {
+                const newPost = {
+                    id: Date.now().toString(),
+                    planDate, author, month, campaign, publishDate, platform, pilar,
+                    audiences: { mateo, valeria },
+                    format, objective, idea, keyMessage, description, cta, resources, hashtags, status,
+                    evaluation: { reach, likes, comments, shares, saves, notes }
+                };
+                posts.push(newPost);
+                showToast("Ficha Registrada", "Nueva planificación guardada con éxito.", "border-unifranz-green/30", "text-unifranz-green");
+            }
+
+            localStorage.setItem('unifranz_contents', JSON.stringify(posts));
+            resetPlannerForm();
+            switchView('dashboard');
+        }
+
+        function resetPlannerForm() {
+            document.getElementById('edit-post-id').value = "";
+            document.getElementById('planner-form-title').innerText = "Nueva Ficha de Planificación";
+            document.getElementById('planning-form').reset();
+            
+            document.getElementById('audience-mateo').checked = true;
+            document.getElementById('audience-valeria').checked = false;
+            document.querySelector('input[value="Planificado"]').checked = true;
+            document.querySelector('input[value="Instagram"]').checked = true;
+            document.querySelector('input[value="Informativo"]').checked = true;
+
+            const list = document.getElementById('hashtags-list');
+            list.innerHTML = `
+                <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer" onclick="removeHashtag(this)">#FundacionUnifranz <i data-lucide="x" class="w-3 h-3"></i></span>
+                <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer" onclick="removeHashtag(this)">#UnifranzCochabamba <i data-lucide="x" class="w-3 h-3"></i></span>
+                <span class="inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer" onclick="removeHashtag(this)">#AccionesQueTransformanVidas <i data-lucide="x" class="w-3 h-3"></i></span>
+            `;
+            toggleEvaluationFields();
+            lucide.createIcons();
+        }
+
+        // --- SISTEMA DE NOTIFICACIONES TOAST ---
+        function showToast(title, desc, borderClass, textClass) {
+            const toast = document.getElementById('toast-message');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-desc').innerText = desc;
+            
+            toast.className = `fixed bottom-6 right-6 z-50 transform translate-y-0 opacity-100 transition-all duration-300 bg-unifranz-card border ${borderClass} ${textClass} px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3`;
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // --- LOGICA DE EDICION Y ELIMINACIÓN ---
+        function editPost(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            switchView('planner');
+            
+            document.getElementById('edit-post-id').value = post.id;
+            document.getElementById('planner-form-title').innerText = `Editando Ficha: ${post.idea}`;
+
+            document.getElementById('plan-date').value = post.planDate;
+            document.getElementById('plan-author').value = post.author;
+            document.getElementById('plan-month').value = post.month;
+            document.getElementById('plan-campaign').value = post.campaign;
+            document.getElementById('plan-publish-date').value = post.publishDate;
+            
+            document.querySelector(`input[name="plan-platform"][value="${post.platform}"]`).checked = true;
+            document.querySelector(`input[name="plan-pilar"][value="${post.pilar}"]`).checked = true;
+            document.querySelector(`input[name="plan-status"][value="${post.status}"]`).checked = true;
+
+            document.getElementById('audience-mateo').checked = post.audiences.mateo;
+            document.getElementById('audience-valeria').checked = post.audiences.valeria;
+
+            document.getElementById('plan-format').value = post.format;
+            document.getElementById('plan-objective').value = post.objective;
+            document.getElementById('plan-idea').value = post.idea;
+            document.getElementById('plan-keymessage').value = post.keyMessage;
+            document.getElementById('plan-description').value = post.description;
+            document.getElementById('plan-cta').value = post.cta;
+            document.getElementById('plan-resources').value = post.resources;
+
+            const list = document.getElementById('hashtags-list');
+            list.innerHTML = "";
+            post.hashtags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = "inline-flex items-center gap-1 bg-unifranz-blue/40 text-unifranz-green text-[11px] font-bold px-2.5 py-1 rounded-full border border-unifranz-green/30 cursor-pointer";
+                span.setAttribute('onclick', 'removeHashtag(this)');
+                span.innerHTML = `#${tag} <i data-lucide="x" class="w-3 h-3"></i>`;
+                list.appendChild(span);
+            });
+
+            document.getElementById('eval-reach').value = post.evaluation.reach;
+            document.getElementById('eval-likes').value = post.evaluation.likes;
+            document.getElementById('eval-comments').value = post.evaluation.comments;
+            document.getElementById('eval-shares').value = post.evaluation.shares;
+            document.getElementById('eval-saves').value = post.evaluation.saves;
+            document.getElementById('eval-notes').value = post.evaluation.notes;
+
+            toggleEvaluationFields();
+            lucide.createIcons();
+        }
+
+        function deletePost(id) {
+            if (confirm("¿Estás seguro de que deseas eliminar esta ficha de planificación de forma permanente?")) {
+                posts = posts.filter(p => p.id !== id);
+                localStorage.setItem('unifranz_contents', JSON.stringify(posts));
+                showToast("Ficha Eliminada", "La publicación ha sido removida del sistema local.", "border-red-500/30", "text-red-400");
+                
+                if (!document.getElementById('view-section-tracking').classList.contains('hidden')) {
+                    renderTrackingTable();
+                } else if (!document.getElementById('view-section-history').classList.contains('hidden')) {
+                    renderHistory();
+                } else {
+                    recalculateDashboard();
+                }
+            }
+        }
+
+        // --- SISTEMA DE EVALUACIÓN DIRECTA DESDE TABLA (MODAL) ---
+        function openEvaluationModal(id) {
+            const post = posts.find(p => p.id === id);
+            if (!post) return;
+
+            document.getElementById('modal-post-id').value = post.id;
+            document.getElementById('modal-post-title').innerText = `Cargar métricas para: "${post.idea}"`;
+            document.getElementById('modal-reach').value = post.evaluation.reach || 0;
+            document.getElementById('modal-likes').value = post.evaluation.likes || 0;
+            document.getElementById('modal-comments').value = post.evaluation.comments || 0;
+            document.getElementById('modal-shares').value = post.evaluation.shares || 0;
+            document.getElementById('modal-saves').value = post.evaluation.saves || 0;
+            document.getElementById('modal-notes').value = post.evaluation.notes || "";
+
+            document.getElementById('evaluation-modal').classList.remove('hidden');
+            document.getElementById('evaluation-modal').classList.add('flex');
+        }
+
+        function closeEvaluationModal() {
+            document.getElementById('evaluation-modal').classList.add('hidden');
+            document.getElementById('evaluation-modal').classList.remove('flex');
+        }
+
+        function submitEvaluationModal() {
+            const id = document.getElementById('modal-post-id').value;
+            const postIndex = posts.findIndex(p => p.id === id);
+            if (postIndex === -1) return;
+
+            posts[postIndex].evaluation.reach = parseInt(document.getElementById('modal-reach').value) || 0;
+            posts[postIndex].evaluation.likes = parseInt(document.getElementById('modal-likes').value) || 0;
+            posts[postIndex].evaluation.comments = parseInt(document.getElementById('modal-comments').value) || 0;
+            posts[postIndex].evaluation.shares = parseInt(document.getElementById('modal-shares').value) || 0;
+            posts[postIndex].evaluation.saves = parseInt(document.getElementById('modal-saves').value) || 0;
+            posts[postIndex].evaluation.notes = document.getElementById('modal-notes').value || "";
+            posts[postIndex].status = "Publicado"; 
+
+            localStorage.setItem('unifranz_contents', JSON.stringify(posts));
+            closeEvaluationModal();
+            showToast("Métricas Guardadas", "Métricas del contenido evaluadas exitosamente.", "border-unifranz-green/30", "text-unifranz-green");
+            renderTrackingTable();
+        }
+
+
+        // --- RENDERING VISTA 3: SEGUIMIENTO ---
+        function renderTrackingTable() {
+            const platformFilter = document.getElementById('filter-tracking-platform').value;
+            const tbody = document.getElementById('tracking-table-body');
+            tbody.innerHTML = "";
+
+            const filtered = posts.filter(p => {
+                if (platformFilter === "Todos") return true;
+                return p.platform === platformFilter;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-500 font-medium">
+                            No se encontraron planificaciones registradas para esta plataforma.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const totalInteractions = p.evaluation.reach > 0 ? (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves) : 0;
+                const er = p.evaluation.reach > 0 ? ((totalInteractions / p.evaluation.reach) * 100).toFixed(2) : 0;
+
+                let statusBadge = "";
+                if (p.status === "Planificado") {
+                    statusBadge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Planificado</span>`;
+                } else if (p.status === "En Producción") {
+                    statusBadge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-unifranz-orange/10 text-unifranz-orange border border-unifranz-orange/20">En Producción</span>`;
+                } else if (p.status === "Programado") {
+                    statusBadge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-unifranz-teal/10 text-unifranz-teal border border-unifranz-teal/20">Programado</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-unifranz-green/10 text-unifranz-green border border-unifranz-green/20">Publicado</span>`;
+                }
+
+                let platformIcon = "";
+                if (p.platform === "Instagram") {
+                    platformIcon = `<span class="inline-flex items-center gap-1.5 text-xs text-instagram-purple font-bold"><i data-lucide="instagram" class="w-4 h-4"></i> Instagram</span>`;
+                } else if (p.platform === "TikTok") {
+                    platformIcon = `<span class="inline-flex items-center gap-1.5 text-xs text-unifranz-teal font-bold"><i data-lucide="play" class="w-4 h-4"></i> TikTok</span>`;
+                } else {
+                    platformIcon = `<span class="inline-flex items-center gap-1.5 text-xs text-unifranz-green font-bold"><div class="flex gap-0.5"><i data-lucide="instagram" class="w-3.5 h-3.5"></i><i data-lucide="play" class="w-3.5 h-3.5"></i></div> Ambas</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-900/30 transition">
+                        <td class="py-4 px-6">
+                            <p class="font-bold text-white max-w-xs truncate">${p.idea}</p>
+                            <span class="text-[10px] text-slate-500 font-medium">Camp: ${p.campaign} • Por: ${p.author}</span>
+                        </td>
+                        <td class="py-4 px-4">${platformIcon}</td>
+                        <td class="py-4 px-4">${statusBadge}</td>
+                        <td class="py-4 px-4 text-center font-semibold text-slate-200">${p.evaluation.reach.toLocaleString()}</td>
+                        <td class="py-4 px-4 text-center font-semibold text-slate-200">${totalInteractions.toLocaleString()}</td>
+                        <td class="py-4 px-4 text-center font-extrabold ${er > 5 ? 'text-unifranz-green' : 'text-unifranz-orange'}">${er}%</td>
+                        <td class="py-4 px-6 text-right space-x-1">
+                            <button onclick="openEvaluationModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white font-medium transition" title="Evaluar Métricas">
+                                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 inline-block mr-1"></i> Evaluar
+                            </button>
+                            <button onclick="editPost('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-unifranz-orange transition" title="Editar Ficha">
+                                <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deletePost('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-xs text-red-400 transition" title="Eliminar Ficha">
+                                <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            lucide.createIcons();
+        }
+
+
+        // --- RENDERING VISTA 5: HISTORIAL Y ARCHIVO ---
+        function renderHistory() {
+            const month = document.getElementById('archive-filter-month').value;
+            const status = document.getElementById('archive-filter-status').value;
+            const grid = document.getElementById('history-grid');
+            grid.innerHTML = "";
+
+            const filtered = posts.filter(p => {
+                const matchMonth = month === "Todos" || p.month === month;
+                const matchStatus = status === "Todos" || p.status === status;
+                return matchMonth && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-500 font-medium">
+                        No se encontraron registros pasados con estos filtros. ¡Crea una nueva planificación!
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(p => {
+                let badge = "";
+                let cardBorder = "border-slate-800/80";
+
+                if (p.status === "Planificado") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 text-[10px] font-bold border border-indigo-500/20">Planificado</span>`;
+                    cardBorder = "hover:border-indigo-500/30";
+                } else if (p.status === "En Producción") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-unifranz-orange/10 text-unifranz-orange text-[10px] font-bold border border-unifranz-orange/20">En Producción</span>`;
+                    cardBorder = "hover:border-unifranz-orange/30";
+                } else if (p.status === "Programado") {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-unifranz-teal/10 text-unifranz-teal text-[10px] font-bold border border-unifranz-teal/20">Programado</span>`;
+                    cardBorder = "hover:border-unifranz-teal/30";
+                } else {
+                    badge = `<span class="px-2 py-0.5 rounded-full bg-unifranz-green/10 text-unifranz-green text-[10px] font-bold border border-unifranz-green/20">Publicado</span>`;
+                    cardBorder = "hover:border-unifranz-green/30";
+                }
+
+                const hashtagBadges = p.hashtags.map(h => `<span class="text-[9px] font-medium text-unifranz-green bg-unifranz-green/5 px-2 py-0.5 rounded border border-unifranz-green/20">#${h}</span>`).join(" ");
+
+                grid.innerHTML += `
+                    <div class="glass-card rounded-2xl overflow-hidden flex flex-col justify-between border ${cardBorder} transition duration-200">
+                        <div class="p-5 space-y-4">
+                            <div class="flex justify-between items-start">
+                                <span class="text-[10px] font-extrabold text-slate-500 tracking-wider">${p.publishDate}</span>
+                                ${badge}
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-white text-base leading-snug line-clamp-2">${p.idea}</h3>
+                                <p class="text-xs text-slate-400 font-semibold mt-1">Sede: Cochabamba • Camp: ${p.campaign}</p>
+                            </div>
+
+                            <div class="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800 space-y-1 text-xs">
+                                <p class="text-slate-400"><strong class="text-white">Formato:</strong> ${p.format}</p>
+                                <p class="text-slate-400"><strong class="text-white">Pilar:</strong> ${p.pilar}</p>
+                                <p class="text-slate-400 line-clamp-2"><strong class="text-white">Mensaje:</strong> ${p.keyMessage}</p>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1">
+                                ${hashtagBadges}
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-t border-slate-800 bg-slate-950/40 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-400 flex items-center gap-1">
+                                <i data-lucide="instagram" class="w-4 h-4 text-unifranz-orange"></i> ${p.platform}
+                            </span>
+                            <div class="flex gap-2">
+                                <button onclick="editPost('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-unifranz-orange transition">
+                                    <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deletePost('${p.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-xs text-red-400 transition">
+                                    <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            lucide.createIcons();
+        }
+
+
+        // --- AUTOMATIZACIONES Y CÁLCULOS EN TIEMPO REAL ---
+        function recalculateDashboard() {
+            const published = posts.filter(p => p.status === "Publicado");
+
+            // Totales básicos
+            document.getElementById('stat-total-posts').innerText = posts.length;
+            document.getElementById('stat-published-count').innerText = published.length;
+
+            let totalReach = 0;
+            let totalInteractions = 0;
+
+            published.forEach(p => {
+                totalReach += p.evaluation.reach;
+                totalInteractions += (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves);
+            });
+
+            document.getElementById('stat-total-reach').innerText = totalReach.toLocaleString();
+            document.getElementById('stat-total-interactions').innerText = totalInteractions.toLocaleString();
+
+            const overallER = totalReach > 0 ? ((totalInteractions / totalReach) * 100).toFixed(2) : 0;
+            document.getElementById('stat-engagement-rate').innerText = `${overallER}%`;
+
+            // Calcular promedio por formatos de contenido
+            calculateFormatsRanking(published);
+
+            // Renderizar gráficos con datos frescos
+            renderCharts(posts, published);
+        }
+
+        function calculateFormatsRanking(published) {
+            const formatStats = {};
+
+            published.forEach(p => {
+                if (!formatStats[p.format]) {
+                    formatStats[p.format] = { totalReach: 0, count: 0 };
+                }
+                formatStats[p.format].totalReach += p.evaluation.reach;
+                formatStats[p.format].count += 1;
+            });
+
+            const container = document.getElementById('formats-ranking-container');
+            container.innerHTML = "";
+
+            const formats = Object.keys(formatStats).map(f => ({
+                name: f,
+                average: Math.round(formatStats[f].totalReach / formatStats[f].count),
+                count: formatStats[f].count
+            })).sort((a, b) => b.average - a.average);
+
+            if (formats.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Sin datos de formatos publicados aún.</p>`;
+                return;
+            }
+
+            const maxAverage = formats[0].average || 1;
+
+            formats.forEach(f => {
+                const percent = Math.min(100, (f.average / maxAverage) * 100);
+                container.innerHTML += `
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="font-bold text-slate-300">${f.name}</span>
+                            <span class="text-slate-400 font-semibold">${f.average.toLocaleString()} vistas p/promedio</span>
+                        </div>
+                        <div class="w-full bg-slate-900 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-unifranz-orange to-unifranz-green h-2 rounded-full" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- SISTEMA DE GRÁFICOS DINÁMICOS CON CHART.JS ---
+        function renderCharts(allPosts, published) {
+            if (chartReach) chartReach.destroy();
+            if (chartPilar) chartPilar.destroy();
+            if (chartPlatform) chartPlatform.destroy();
+
+            const timelineData = {};
+            published.forEach(p => {
+                const dateLabel = p.publishDate;
+                if (!timelineData[dateLabel]) timelineData[dateLabel] = 0;
+                timelineData[dateLabel] += p.evaluation.reach;
+            });
+
+            const dates = Object.keys(timelineData).sort();
+            const reachs = dates.map(d => timelineData[d]);
+
+            const ctxReach = document.getElementById('chartReachEvolution').getContext('2d');
+            chartReach = new Chart(ctxReach, {
+                type: 'line',
+                data: {
+                    labels: dates.length > 0 ? dates : ["Sin Datos"],
+                    datasets: [{
+                        label: 'Visualizaciones',
+                        data: reachs.length > 0 ? reachs : [0],
+                        borderColor: '#F25C05',
+                        backgroundColor: 'rgba(242, 92, 5, 0.15)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+
+            let pilarInfoCount = 0;
+            let pilarEmoCount = 0;
+
+            allPosts.forEach(p => {
+                if (p.pilar === "Informativo") pilarInfoCount++;
+                else pilarEmoCount++;
+            });
+
+            const ctxPilar = document.getElementById('chartPilarEstudio').getContext('2d');
+            chartPilar = new Chart(ctxPilar, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Informativo', 'Emocional'],
+                    datasets: [{
+                        data: [pilarInfoCount, pilarEmoCount],
+                        backgroundColor: ['#70B135', '#F25C05'],
+                        borderColor: '#030A12',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8', font: { size: 11, family: 'Inter' } }
+                        }
+                    }
+                }
+            });
+
+            let igReach = 0;
+            let igInteractions = 0;
+            let tkReach = 0;
+            let tkInteractions = 0;
+
+            published.forEach(p => {
+                if (p.platform === "Instagram") {
+                    igReach += p.evaluation.reach;
+                    igInteractions += (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves);
+                } else if (p.platform === "TikTok") {
+                    tkReach += p.evaluation.reach;
+                    tkInteractions += (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves);
+                } else if (p.platform === "Ambas") {
+                    const halfReach = Math.round(p.evaluation.reach / 2);
+                    const halfInter = Math.round((p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves) / 2);
+                    igReach += halfReach;
+                    tkReach += halfReach;
+                    igInteractions += halfInter;
+                    tkInteractions += halfInter;
+                }
+            });
+
+            const ctxPlatform = document.getElementById('chartComparisonPlatform').getContext('2d');
+            chartPlatform = new Chart(ctxPlatform, {
+                type: 'bar',
+                data: {
+                    labels: ['Instagram', 'TikTok'],
+                    datasets: [
+                        {
+                            label: 'Alcance (Vistas)',
+                            data: [igReach, tkReach],
+                            backgroundColor: '#F25C05',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Interacciones',
+                            data: [igInteractions, tkInteractions],
+                            backgroundColor: '#70B135',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#94a3b8' }
+                        }
+                    },
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+
+        // --- GESTIÓN DE EXPORTACIÓN EXCEL/CSV ---
+        function exportMonthlyReport() {
+            if (posts.length === 0) {
+                showToast("Sin Datos", "No hay fichas planificadas para exportar.", "border-unifranz-orange/30", "text-unifranz-orange");
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID,Fecha Planificacion,Responsable,Mes,Campana,Fecha Publicacion,Plataforma,Pilar,Formato,Idea Creativa,Objetivo,Estado,Alcance,Me Gusta,Comentarios,Compartidos,Guardados,Observaciones\r\n";
+
+            posts.forEach(p => {
+                const row = [
+                    p.id,
+                    `"${p.planDate}"`,
+                    `"${p.author}"`,
+                    `"${p.month}"`,
+                    `"${p.campaign}"`,
+                    `"${p.publishDate}"`,
+                    `"${p.platform}"`,
+                    `"${p.pilar}"`,
+                    `"${p.format}"`,
+                    `"${p.idea.replace(/"/g, '""')}"`,
+                    `"${p.objective.replace(/"/g, '""')}"`,
+                    `"${p.status}"`,
+                    p.evaluation.reach,
+                    p.evaluation.likes,
+                    p.evaluation.comments,
+                    p.evaluation.shares,
+                    p.evaluation.saves,
+                    `"${p.evaluation.notes.replace(/"/g, '""')}"`
+                ].join(",");
+                csvContent += row + "\r\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Reporte_Unifranz_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("Reporte Descargado", "El reporte CSV ha sido generado exitosamente.", "border-unifranz-green/30", "text-unifranz-green");
+        }
+
+        // --- EXPORTAR INFORME MENSUAL COMO IMAGEN (HTML2CANVAS) ---
+        function triggerImageExport() {
+            const published = posts.filter(p => p.status === "Publicado");
+            
+            // Rellenar datos dinámicos en la plantilla oculta
+            let totalReach = 0;
+            let totalInteractions = 0;
+            let pilarInfo = 0;
+            let pilarEmo = 0;
+            const formatCounts = {};
+
+            posts.forEach(p => {
+                if (p.pilar === "Informativo") pilarInfo++;
+                else pilarEmo++;
+            });
+
+            published.forEach(p => {
+                totalReach += p.evaluation.reach;
+                totalInteractions += (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves);
+                
+                if (!formatCounts[p.format]) {
+                    formatCounts[p.format] = { reach: 0, count: 0 };
+                }
+                formatCounts[p.format].reach += p.evaluation.reach;
+                formatCounts[p.format].count++;
+            });
+
+            const overallER = totalReach > 0 ? ((totalInteractions / totalReach) * 100).toFixed(2) : "0.00";
+
+            document.getElementById('report-engagement-rate').innerText = `${overallER}%`;
+            document.getElementById('report-total-views').innerText = totalReach.toLocaleString();
+            document.getElementById('report-total-interactions').innerText = totalInteractions.toLocaleString();
+            document.getElementById('report-total-posts').innerText = posts.length;
+            document.getElementById('report-pilar-info').innerText = pilarInfo;
+            document.getElementById('report-pilar-emo').innerText = pilarEmo;
+
+            // Renderizar formatos más exitosos en la plantilla
+            const formatsListContainer = document.getElementById('report-formats-list');
+            formatsListContainer.innerHTML = "";
+
+            const sortedFormats = Object.keys(formatCounts).map(f => ({
+                name: f,
+                average: Math.round(formatCounts[f].reach / formatCounts[f].count)
+            })).sort((a,b) => b.average - a.average);
+
+            if (sortedFormats.length === 0) {
+                formatsListContainer.innerHTML = "<p class='text-xs text-slate-400 italic'>Sin formatos publicados en el periodo.</p>";
+            } else {
+                const maxAvg = sortedFormats[0].average || 1;
+                sortedFormats.slice(0, 3).forEach(f => {
+                    const widthPercent = Math.min(100, (f.average / maxAvg) * 100);
+                    formatsListContainer.innerHTML += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold text-slate-700">
+                                <span>${f.name}</span>
+                                <span>${f.average.toLocaleString()} vistas prom.</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-2">
+                                <div class="bg-[#70B135] h-2 rounded-full" style="width: ${widthPercent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Tabla de publicaciones en la plantilla
+            const reportTableBody = document.getElementById('report-table-body');
+            reportTableBody.innerHTML = "";
+
+            if (published.length === 0) {
+                reportTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-4 text-center text-slate-400 italic">No hay publicaciones registradas como "Publicado" para mostrar en la tabla.</td>
+                    </tr>
+                `;
+            } else {
+                published.slice(0, 5).forEach(p => {
+                    const postInter = (p.evaluation.likes + p.evaluation.comments + p.evaluation.shares + p.evaluation.saves);
+                    const er = p.evaluation.reach > 0 ? ((postInter / p.evaluation.reach) * 100).toFixed(2) : "0.00";
+                    reportTableBody.innerHTML += `
+                        <tr class="border-b border-slate-100">
+                            <td class="py-2.5 px-3 font-bold text-slate-800">${p.idea}</td>
+                            <td class="py-2.5 px-3 text-slate-500">${p.format}</td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-600">${p.platform}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-700">${p.evaluation.reach.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-700">${postInter.toLocaleString()}</td>
+                            <td class="py-2.5 px-3 text-right font-bold text-[#70B135]">${er}%</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            showToast("Procesando Reporte", "Generando infografía de alta resolución...", "border-unifranz-green/30", "text-unifranz-green");
+            
+            setTimeout(() => {
+                const reportElement = document.getElementById('report-infographic-template');
+                html2canvas(reportElement, {
+                    scale: 2, 
+                    useCORS: true,
+                    backgroundColor: "#fcfdfa"
+                }).then(canvas => {
+                    const image = canvas.toDataURL("image/png");
+                    const link = document.createElement("a");
+                    link.download = `Reporte_Mensual_Fundacion_Unifranz_${new Date().toISOString().slice(0,7)}.png`;
+                    link.href = image;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    showToast("Reporte Generado", "Se ha descargado la infografía mensual en formato de imagen (.PNG).", "border-unifranz-green/30", "text-unifranz-green");
+                }).catch(err => {
+                    console.error(err);
+                    showToast("Error de Generación", "Hubo un problema al procesar la imagen.", "border-red-500/30", "text-red-400");
+                });
+            }, 600);
+        }
+
+    </script>
+</body>
+</html>
